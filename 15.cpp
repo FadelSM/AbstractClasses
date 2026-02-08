@@ -28,6 +28,74 @@ class Cache{
 
 };
 
+class LRUCache : public Cache {
+public:
+    LRUCache(int capacity) {
+        cp = capacity;
+        head = tail = NULL;
+    }
+
+    void set(int key, int value) override {
+        // Jika key sudah ada
+        if (mp.find(key) != mp.end()) {
+            Node* node = mp[key];
+            node->value = value;
+            moveToHead(node);
+            return;
+        }
+
+        // Jika cache penuh
+        if ((int)mp.size() == cp) {
+            mp.erase(tail->key);
+            removeNode(tail);
+        }
+
+        Node* node = new Node(key, value);
+        addToHead(node);
+        mp[key] = node;
+    }
+
+    int get(int key) override {
+        if (mp.find(key) == mp.end())
+            return -1;
+
+        Node* node = mp[key];
+        moveToHead(node);
+        return node->value;
+    }
+
+private:
+    void addToHead(Node* node) {
+        node->prev = NULL;
+        node->next = head;
+
+        if (head != NULL)
+            head->prev = node;
+
+        head = node;
+
+        if (tail == NULL)
+            tail = node;
+    }
+
+    void removeNode(Node* node) {
+        if (node->prev)
+            node->prev->next = node->next;
+        else
+            head = node->next;
+
+        if (node->next)
+            node->next->prev = node->prev;
+        else
+            tail = node->prev;
+    }
+
+    void moveToHead(Node* node) {
+        removeNode(node);
+        addToHead(node);
+    }
+};
+
 int main() {
    int n, capacity,i;
    cin >> n >> capacity;
